@@ -4,13 +4,7 @@
 
 A simple, responsive employee attendance webpage for Prodwave, designed to make daily employee activities easy to access and manage.
 
-##  Live Website
 
-Once GitHub Pages is enabled, your website will be available at:
-
-`https://YOUR-GITHUB-USERNAME.github.io/prodwave-workforce/`
-
-Replace `YOUR-GITHUB-USERNAME` with your GitHub username.
 
 ##  Features
 
