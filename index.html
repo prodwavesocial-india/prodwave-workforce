@@ -164,7 +164,7 @@ header {
 .attendance-card,
 .history-card,
 .quick-card,
-.credits-card {
+.about-card {
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 15px;
@@ -311,8 +311,8 @@ header {
     margin: 0;
 }
 
-/* CREDITS VIEW */
-.credits-banner {
+/* ABOUT VIEW */
+.about-banner {
     background: linear-gradient(120deg, #24215b, #635bff);
     color: #fff;
     border-radius: 14px;
@@ -320,16 +320,27 @@ header {
     text-align: center;
 }
 
-.credits-banner h2 {
+.about-banner h2 {
     margin: 0 0 10px;
     font-size: 22px;
 }
 
-.credits-banner p {
+.about-banner p {
     margin: 0;
     font-size: 15px;
     line-height: 1.6;
     opacity: .95;
+}
+
+.developer-link {
+    color: #fff;
+    font-weight: bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.developer-link:hover {
+    opacity: .85;
 }
 
 .heart-icon {
@@ -341,7 +352,7 @@ header {
     margin: 0 2px;
 }
 
-.credits-actions {
+.about-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -349,7 +360,7 @@ header {
     margin-top: 20px;
 }
 
-.credits-btn {
+.about-btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -364,18 +375,18 @@ header {
     transition: .2s;
 }
 
-.credits-btn.primary {
+.about-btn.primary {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);
 }
 
-.credits-btn.secondary {
+.about-btn.secondary {
     background: #fff;
     color: var(--dark);
 }
 
-.credits-btn:hover {
+.about-btn:hover {
     transform: translateY(-1px);
     filter: brightness(.97);
 }
@@ -690,10 +701,10 @@ footer {
                 <button
                     type="button"
                     class="action-btn"
-                    onclick="openCreditsPage()"
+                    onclick="openAboutPage()"
                 >
                     <i data-lucide="info" class="action-icon" aria-hidden="true"></i>
-                    <span>Credits &amp; Info</span>
+                    <span>About ProdWave</span>
                 </button>
 
             </div>
@@ -724,26 +735,31 @@ footer {
 
     </div>
 
-    <!-- REDIRECTIVE CREDITS PAGE VIEW -->
-    <section id="creditsView" class="credits-card hidden-view" aria-label="Credits Page">
-        <div class="credits-banner">
-            <h2>ProdWave Workforce Credits</h2>
+    <!-- REDIRECTIVE ABOUT PAGE VIEW -->
+    <section id="aboutView" class="about-card hidden-view" aria-label="About ProdWave">
+        <div class="about-banner">
+            <h2>ProdWave Workforce</h2>
             <p>
-                Maintained and developed by <strong>ProdWave</strong>
+                <a
+                    class="developer-link"
+                    href="https://prodwavedigitalsolutions.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >Maintained and developed by ProdWave</a>
                 &mdash; Made with
                 <i data-lucide="heart" class="heart-icon" aria-hidden="true"></i>
                 <strong>Love</strong>
             </p>
         </div>
 
-        <div class="credits-actions">
-            <button type="button" class="credits-btn primary" onclick="closeCreditsPage()">
+        <div class="about-actions">
+            <button type="button" class="about-btn primary" onclick="closeAboutPage()">
                 <i data-lucide="arrow-left" class="btn-icon" aria-hidden="true"></i>
                 Back to Attendance Portal
             </button>
 
             <a
-                class="credits-btn secondary"
+                class="about-btn secondary"
                 href="https://prodwavedigitalsolutions.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -761,9 +777,12 @@ footer {
     <br>
     Workforce Management Portal
     <div class="footer-links">
-        <button type="button" class="footer-link" onclick="openCreditsPage()">
-            Credits &mdash; Maintained and developed by ProdWave
-        </button>
+        <a
+            class="footer-link"
+            href="https://prodwavedigitalsolutions.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+        >Maintained and developed by ProdWave</a>
     </div>
 </footer>
 
@@ -790,32 +809,32 @@ const STORAGE_KEY = "prodwaveWorkforceData";
 
 
 // ======================================
-// CREDITS PAGE NAVIGATION
+// ABOUT PAGE NAVIGATION
 // ======================================
 
-function openCreditsPage() {
+function openAboutPage() {
     document.getElementById("portalView").classList.add("hidden-view");
-    document.getElementById("creditsView").classList.remove("hidden-view");
-    document.getElementById("headerBadge").textContent = "CREDITS";
-    window.location.hash = "#credits";
+    document.getElementById("aboutView").classList.remove("hidden-view");
+    document.getElementById("headerBadge").textContent = "ABOUT";
+    window.location.hash = "#about";
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function closeCreditsPage() {
-    document.getElementById("creditsView").classList.add("hidden-view");
+function closeAboutPage() {
+    document.getElementById("aboutView").classList.add("hidden-view");
     document.getElementById("portalView").classList.remove("hidden-view");
     document.getElementById("headerBadge").textContent = "EMPLOYEE PORTAL";
-    if (window.location.hash === "#credits") {
+    if (window.location.hash === "#about") {
         history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 window.addEventListener("hashchange", function () {
-    if (window.location.hash === "#credits") {
-        openCreditsPage();
+    if (window.location.hash === "#about") {
+        openAboutPage();
     } else {
-        closeCreditsPage();
+        closeAboutPage();
     }
 });
 
@@ -1166,8 +1185,8 @@ if (window.lucide) {
     lucide.createIcons();
 }
 
-if (window.location.hash === "#credits") {
-    openCreditsPage();
+if (window.location.hash === "#about") {
+    openAboutPage();
 }
 
 renderDashboard();
