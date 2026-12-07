@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -164,7 +163,8 @@ header {
 
 .attendance-card,
 .history-card,
-.quick-card {
+.quick-card,
+.credits-card {
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 15px;
@@ -188,6 +188,10 @@ header {
     font-weight: bold;
     cursor: pointer;
     transition: .2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
 }
 
 .attendance-btn:hover,
@@ -218,10 +222,14 @@ header {
 }
 
 .action-btn {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     text-decoration: none;
     text-align: center;
-    padding: 17px 12px;
+    padding: 18px 12px;
     border-radius: 11px;
     border: 1px solid var(--border);
     background: #fff;
@@ -229,12 +237,27 @@ header {
     font-weight: bold;
     font-size: 13px;
     transition: .2s;
+    cursor: pointer;
+    font-family: inherit;
 }
 
-.action-btn span {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 8px;
+.action-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--primary);
+}
+
+.btn-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.motivation-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--primary);
+    vertical-align: -4px;
+    margin-left: 4px;
 }
 
 .history-list {
@@ -288,11 +311,108 @@ header {
     margin: 0;
 }
 
+/* CREDITS VIEW */
+.credits-banner {
+    background: linear-gradient(120deg, #24215b, #635bff);
+    color: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+}
+
+.credits-banner h2 {
+    margin: 0 0 10px;
+    font-size: 22px;
+}
+
+.credits-banner p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: .95;
+}
+
+.heart-icon {
+    width: 16px;
+    height: 16px;
+    color: #fda4af;
+    fill: #fda4af;
+    vertical-align: -2px;
+    margin: 0 2px;
+}
+
+.credits-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.credits-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    font-family: inherit;
+    transition: .2s;
+}
+
+.credits-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+}
+
+.credits-btn.secondary {
+    background: #fff;
+    color: var(--dark);
+}
+
+.credits-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(.97);
+}
+
+.hidden-view {
+    display: none;
+}
+
 footer {
     text-align: center;
     padding: 22px;
     color: var(--muted);
     font-size: 11px;
+}
+
+.footer-links {
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.footer-link {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    font-size: 11px;
+    font-family: inherit;
+    padding: 0;
+}
+
+.footer-link:hover {
+    text-decoration: underline;
 }
 
 /* FLOATING LIVE CLOCK */
@@ -410,178 +530,241 @@ footer {
         </div>
     </div>
 
-    <div class="header-tag">EMPLOYEE PORTAL</div>
+    <div class="header-tag" id="headerBadge">EMPLOYEE PORTAL</div>
 </header>
 
 <main class="container">
 
-    <section class="welcome-card">
-        <h1>Welcome to Prodwave Workforce </h1>
-        <p>Simplifying attendance, empowering productivity, and tracking your progress every day.</p>
+    <div id="portalView">
 
-        <div class="employee-input">
-            <input
-                type="text"
-                id="employeeName"
-                placeholder="Enter your employee name"
-                maxlength="60"
-            >
-            <button type="button" onclick="saveName()">SAVE</button>
-        </div>
-    </section>
+        <section class="welcome-card">
+            <h1>Welcome to Prodwave Workforce</h1>
+            <p>Simplifying attendance, empowering productivity, and tracking your progress every day.</p>
 
-    <h2 class="section-title">Your Attendance Dashboard</h2>
-
-    <section class="dashboard-grid">
-
-        <div class="stat-card">
-            <div class="stat-label">EMPLOYEE NAME</div>
-            <div class="stat-value" id="displayName">Not set</div>
-            <div class="stat-note">Your saved employee profile</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">LAST ATTENDANCE ACTION</div>
-            <div class="stat-value" id="lastAction">--</div>
-            <div class="stat-note" id="lastActionTime">No activity yet</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">TOTAL WORKING HOURS</div>
-            <div class="stat-value" id="workingHours">0h 0m</div>
-            <div class="stat-note">Based on recorded check-in/out times</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">ATTENDANCE STATUS</div>
-            <div class="stat-value" id="attendanceStatus">Not checked in</div>
-            <div class="stat-note">Current local attendance status</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">TOTAL ATTENDANCE TAPS</div>
-            <div class="stat-value" id="tapCount">0</div>
-            <div class="stat-note">Check-in and check-out actions</div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-label">CURRENT SESSION</div>
-            <div class="stat-value" id="currentSession">--</div>
-            <div class="stat-note">Time since your latest check-in</div>
-        </div>
-
-    </section>
-
-    <section class="attendance-card">
-        <h2 class="section-title" style="margin-top:0">
-            Mark Your Attendance
-        </h2>
-
-        <p style="color:#64748b;font-size:13px;line-height:1.6">
-            Please select the appropriate action when starting or completing your workday.
-        </p>
-
-        <div class="attendance-buttons">
-
-            <button
-                type="button"
-                class="attendance-btn check-in"
-                onclick="markAttendance('CHECK IN')"
-            >
-                ✓ CHECK IN
-            </button>
-
-            <button
-                type="button"
-                class="attendance-btn check-out"
-                onclick="markAttendance('CHECK OUT')"
-            >
-                ↗ CHECK OUT
-            </button>
-
-        </div>
-
-        <div class="attendance-status" id="attendanceMessage">
-            Your attendance status will appear here.
-        </div>
-    </section>
-
-    <section class="quick-card">
-        <h2 class="section-title" style="margin-top:0">
-            Quick Actions
-        </h2>
-
-        <div class="quick-grid">
-
-            <a
-                class="action-btn"
-                href="https://forms.gle/usJTL3dGYZZs5tAW7"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <span>📋</span>
-                Daily Login Update
-            </a>
-
-            <a
-                class="action-btn"
-                href="https://docs.google.com/forms/d/e/1FAIpQLSdAn7BgzKPDymr-4cHo73TgVrMSYrNr-r_qcaE4m0y2oTN89A/viewform"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <span>🤝</span>
-                Client Onboarding
-            </a>
-
-            <a
-                class="action-btn"
-                href="https://forms.gle/6ruDAtxJ4U6mQjr97"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <span>👤</span>
-                Employee Onboarding
-            </a>
-
-            <a
-                class="action-btn"
-                href="https://forms.gle/ib2s7vcHMmdFKiEk9"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                <span>⭐</span>
-                Client Feedback
-            </a>
-
-        </div>
-    </section>
-
-    <section class="history-card">
-        <h2 class="section-title" style="margin-top:0">
-            Attendance History
-        </h2>
-
-        <div id="historyList" class="history-list">
-            <div class="empty-history">
-                Your journey starts with your first check-in. Make today count!
+            <div class="employee-input">
+                <input
+                    type="text"
+                    id="employeeName"
+                    placeholder="Enter your employee name"
+                    maxlength="60"
+                >
+                <button type="button" onclick="saveName()">SAVE</button>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="motivation">
-        <h2>Future CEOs in Motion 🚀</h2>
-        <p>
-            Every great leader starts by showing up.
-            Your journey to the top begins today.
-        </p>
+        <h2 class="section-title">Your Attendance Dashboard</h2>
+
+        <section class="dashboard-grid">
+
+            <div class="stat-card">
+                <div class="stat-label">EMPLOYEE NAME</div>
+                <div class="stat-value" id="displayName">Not set</div>
+                <div class="stat-note">Your saved employee profile</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">LAST ATTENDANCE ACTION</div>
+                <div class="stat-value" id="lastAction">--</div>
+                <div class="stat-note" id="lastActionTime">No activity yet</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">TOTAL WORKING HOURS</div>
+                <div class="stat-value" id="workingHours">0h 0m</div>
+                <div class="stat-note">Based on recorded check-in/out times</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">ATTENDANCE STATUS</div>
+                <div class="stat-value" id="attendanceStatus">Not checked in</div>
+                <div class="stat-note">Current local attendance status</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">TOTAL ATTENDANCE TAPS</div>
+                <div class="stat-value" id="tapCount">0</div>
+                <div class="stat-note">Check-in and check-out actions</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">CURRENT SESSION</div>
+                <div class="stat-value" id="currentSession">--</div>
+                <div class="stat-note">Time since your latest check-in</div>
+            </div>
+
+        </section>
+
+        <section class="attendance-card">
+            <h2 class="section-title" style="margin-top:0">
+                Mark Your Attendance
+            </h2>
+
+            <p style="color:#64748b;font-size:13px;line-height:1.6">
+                Please select the appropriate action when starting or completing your workday.
+            </p>
+
+            <div class="attendance-buttons">
+
+                <button
+                    type="button"
+                    class="attendance-btn check-in"
+                    onclick="markAttendance('CHECK IN')"
+                >
+                    <i data-lucide="check-circle-2" class="btn-icon" aria-hidden="true"></i>
+                    CHECK IN
+                </button>
+
+                <button
+                    type="button"
+                    class="attendance-btn check-out"
+                    onclick="markAttendance('CHECK OUT')"
+                >
+                    <i data-lucide="log-out" class="btn-icon" aria-hidden="true"></i>
+                    CHECK OUT
+                </button>
+
+            </div>
+
+            <div class="attendance-status" id="attendanceMessage">
+                Your attendance status will appear here.
+            </div>
+        </section>
+
+        <section class="quick-card">
+            <h2 class="section-title" style="margin-top:0">
+                Quick Actions
+            </h2>
+
+            <div class="quick-grid">
+
+                <a
+                    class="action-btn"
+                    href="https://forms.gle/usJTL3dGYZZs5tAW7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i data-lucide="clipboard-list" class="action-icon" aria-hidden="true"></i>
+                    <span>Daily Login Update</span>
+                </a>
+
+                <a
+                    class="action-btn"
+                    href="https://docs.google.com/forms/d/e/1FAIpQLSdAn7BgzKPDymr-4cHo73TgVrMSYrNr-r_qcaE4m0y2oTN89A/viewform"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i data-lucide="handshake" class="action-icon" aria-hidden="true"></i>
+                    <span>Client Onboarding</span>
+                </a>
+
+                <a
+                    class="action-btn"
+                    href="https://forms.gle/6ruDAtxJ4U6mQjr97"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i data-lucide="user-plus" class="action-icon" aria-hidden="true"></i>
+                    <span>Employee Onboarding</span>
+                </a>
+
+                <a
+                    class="action-btn"
+                    href="https://forms.gle/ib2s7vcHMmdFKiEk9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i data-lucide="star" class="action-icon" aria-hidden="true"></i>
+                    <span>Client Feedback</span>
+                </a>
+
+                <a
+                    class="action-btn"
+                    href="https://prodwavedigitalsolutions.vercel.app/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <i data-lucide="globe" class="action-icon" aria-hidden="true"></i>
+                    <span>Prodwave Digital Solutions</span>
+                </a>
+
+                <button
+                    type="button"
+                    class="action-btn"
+                    onclick="openCreditsPage()"
+                >
+                    <i data-lucide="info" class="action-icon" aria-hidden="true"></i>
+                    <span>Credits &amp; Info</span>
+                </button>
+
+            </div>
+        </section>
+
+        <section class="history-card">
+            <h2 class="section-title" style="margin-top:0">
+                Attendance History
+            </h2>
+
+            <div id="historyList" class="history-list">
+                <div class="empty-history">
+                    Your journey starts with your first check-in. Make today count!
+                </div>
+            </div>
+        </section>
+
+        <section class="motivation">
+            <h2>
+                Future CEOs in Motion
+                <i data-lucide="rocket" class="motivation-icon" aria-hidden="true"></i>
+            </h2>
+            <p>
+                Every great leader starts by showing up.
+                Your journey to the top begins today.
+            </p>
+        </section>
+
+    </div>
+
+    <!-- REDIRECTIVE CREDITS PAGE VIEW -->
+    <section id="creditsView" class="credits-card hidden-view" aria-label="Credits Page">
+        <div class="credits-banner">
+            <h2>ProdWave Workforce Credits</h2>
+            <p>
+                Maintained and developed by <strong>ProdWave</strong>
+                &mdash; Made with
+                <i data-lucide="heart" class="heart-icon" aria-hidden="true"></i>
+                <strong>Love</strong>
+            </p>
+        </div>
+
+        <div class="credits-actions">
+            <button type="button" class="credits-btn primary" onclick="closeCreditsPage()">
+                <i data-lucide="arrow-left" class="btn-icon" aria-hidden="true"></i>
+                Back to Attendance Portal
+            </button>
+
+            <a
+                class="credits-btn secondary"
+                href="https://prodwavedigitalsolutions.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <i data-lucide="external-link" class="btn-icon" aria-hidden="true"></i>
+                Visit ProdWave Digital Solutions
+            </a>
+        </div>
     </section>
 
 </main>
 
 <footer>
-    © <span id="footerYear"></span> Prodwave. All rights reserved.
+    &copy; <span id="footerYear"></span> Prodwave. All rights reserved.
     <br>
     Workforce Management Portal
+    <div class="footer-links">
+        <button type="button" class="footer-link" onclick="openCreditsPage()">
+            Credits &mdash; Maintained and developed by ProdWave
+        </button>
+    </div>
 </footer>
 
 
@@ -593,6 +776,7 @@ footer {
 </div>
 
 
+<script src="https://unpkg.com/lucide@latest"></script>
 <script>
 
 // ======================================
@@ -603,6 +787,37 @@ const ATTENDANCE_FORM_URL =
 "https://docs.google.com/forms/d/e/1FAIpQLSfB1_3jmg4qFukT9LY5fB70pn0n05-xbLktMSPVlwLo2VzFmA/viewform";
 
 const STORAGE_KEY = "prodwaveWorkforceData";
+
+
+// ======================================
+// CREDITS PAGE NAVIGATION
+// ======================================
+
+function openCreditsPage() {
+    document.getElementById("portalView").classList.add("hidden-view");
+    document.getElementById("creditsView").classList.remove("hidden-view");
+    document.getElementById("headerBadge").textContent = "CREDITS";
+    window.location.hash = "#credits";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeCreditsPage() {
+    document.getElementById("creditsView").classList.add("hidden-view");
+    document.getElementById("portalView").classList.remove("hidden-view");
+    document.getElementById("headerBadge").textContent = "EMPLOYEE PORTAL";
+    if (window.location.hash === "#credits") {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.addEventListener("hashchange", function () {
+    if (window.location.hash === "#credits") {
+        openCreditsPage();
+    } else {
+        closeCreditsPage();
+    }
+});
 
 
 // ======================================
@@ -946,6 +1161,14 @@ function updateFloatingClock() {
 
 document.getElementById("footerYear").textContent =
     new Date().getFullYear();
+
+if (window.lucide) {
+    lucide.createIcons();
+}
+
+if (window.location.hash === "#credits") {
+    openCreditsPage();
+}
 
 renderDashboard();
 updateFloatingClock();
