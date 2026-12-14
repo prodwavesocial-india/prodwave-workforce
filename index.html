@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prodwave | Workforce Management</title>
 
+<!-- QR Code Generation & Scanning Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
 <style>
 :root {
     --primary: #635bff;
@@ -98,20 +103,22 @@ header {
 }
 
 .employee-input {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
     gap: 10px;
     margin-top: 20px;
-    max-width: 500px;
+    max-width: 860px;
 }
 
 .employee-input input {
-    flex: 1;
+    width: 100%;
     min-width: 0;
     padding: 13px 15px;
     border: 0;
     border-radius: 9px;
     outline: none;
     font-size: 14px;
+    color: var(--dark);
 }
 
 .employee-input button {
@@ -119,9 +126,15 @@ header {
     background: #fff;
     color: #3831a4;
     font-weight: bold;
-    padding: 0 20px;
+    padding: 13px 22px;
     border-radius: 9px;
     cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.employee-input button:hover {
+    background: #f1f5f9;
 }
 
 .section-title {
@@ -164,12 +177,28 @@ header {
 .attendance-card,
 .history-card,
 .quick-card,
+.qr-card,
 .about-card {
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 15px;
     padding: 22px;
     margin-top: 20px;
+}
+
+.card-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .attendance-buttons {
@@ -195,7 +224,8 @@ header {
 }
 
 .attendance-btn:hover,
-.action-btn:hover {
+.action-btn:hover,
+.secondary-btn:hover:not(:disabled) {
     transform: translateY(-2px);
     filter: brightness(.96);
 }
@@ -208,10 +238,326 @@ header {
     background: var(--red);
 }
 
-.attendance-status {
+.secondary-btn {
+    background: var(--primary);
+    color: #fff;
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: .2s;
+}
+
+.secondary-btn.outline {
+    background: #fff;
+    color: var(--dark);
+    border: 1px solid var(--border);
+}
+
+.secondary-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.attendance-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-top: 14px;
+}
+
+.attendance-status {
     color: var(--muted);
     font-size: 13px;
+}
+
+.compulsory-form-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--primary);
+    background: #eeedff;
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+/* QR CODE & ID CARD SECTION */
+.qr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 15px;
+}
+
+.qr-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.qr-box h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+
+.qr-box p {
+    margin: 0 0 15px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.pass-qr-strip {
+    width: 100%;
+    max-width: 280px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pass-qr-caption {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+#passQrContainer {
+    background: #fff;
+    padding: 6px;
+    min-height: 124px;
+    min-width: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-lock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.card-lock-pill.unlocked {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+/* Live Visual ID Card Preview */
+.id-card-preview {
+    width: 100%;
+    max-width: 280px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #dbe2ea;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+    margin-bottom: 14px;
+    text-align: left;
+    position: relative;
+}
+
+.id-card-preview.locked-card {
+    opacity: 0.72;
+    border-style: dashed;
+}
+
+.id-card-top {
+    padding: 16px 14px 8px;
+    text-align: center;
+}
+
+.id-card-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    margin: 0 auto 8px;
+    display: block;
+}
+
+.id-card-barcode {
+    height: 26px;
+    width: 82%;
+    margin: 0 auto 4px;
+    background: repeating-linear-gradient(
+        90deg,
+        #111827 0px,
+        #111827 2px,
+        transparent 2px,
+        transparent 4px,
+        #111827 4px,
+        #111827 7px,
+        transparent 7px,
+        transparent 9px,
+        #111827 9px,
+        #111827 10px,
+        transparent 10px,
+        transparent 13px
+    );
+}
+
+.id-card-code-text {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #111827;
+}
+
+.id-card-fields {
+    padding: 8px 18px 10px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: #111827;
+}
+
+.id-card-row {
+    display: grid;
+    grid-template-columns: 106px 8px 1fr;
+    align-items: start;
+}
+
+.id-card-row strong {
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+}
+
+.id-card-row span {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#cardQrContainer {
+    background: #fff;
+    padding: 8px;
+    min-height: 146px;
+    min-width: 146px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px auto 10px;
+}
+
+.qr-placeholder {
+    font-size: 11px;
+    color: var(--muted);
+    max-width: 165px;
+    text-align: center;
+}
+
+.id-card-footer {
+    background: #dbeafe;
+    color: #1e293b;
+    font-size: 9px;
+    line-height: 1.45;
+    text-align: center;
+    padding: 9px 12px;
+    font-weight: 600;
+}
+
+.card-download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+#qrReader {
+    width: 100%;
+    max-width: 320px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+
+.scanner-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.scan-feedback {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--primary);
+    min-height: 18px;
+}
+
+/* Portal-Styled QR Punch In/Out Success Banner */
+.qr-punch-banner {
+    margin-top: 12px;
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-left: 5px solid var(--green);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    text-align: left;
+}
+
+.qr-punch-banner.punch-out {
+    border-color: #fecaca;
+    border-left-color: var(--red);
+}
+
+.qr-punch-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #15803d;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qr-punch-banner.punch-out .qr-punch-title {
+    color: #b91c1c;
+}
+
+.qr-punch-stamp {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--dark);
+    font-family: monospace;
+}
+
+.qr-punch-sub {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
 }
 
 .quick-grid {
@@ -270,6 +616,7 @@ header {
 .history-item {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 10px;
     padding: 12px;
     background: #f8fafc;
@@ -279,6 +626,17 @@ header {
 
 .history-item strong {
     color: var(--dark);
+}
+
+.history-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 12px;
+    background: #eeedff;
+    color: var(--primary);
+    margin-left: 6px;
+    font-weight: bold;
 }
 
 .history-item small {
@@ -392,7 +750,7 @@ header {
 }
 
 .hidden-view {
-    display: none;
+    display: none !important;
 }
 
 footer {
@@ -427,7 +785,6 @@ footer {
 }
 
 /* FLOATING LIVE CLOCK */
-
 .floating-clock {
     position: fixed;
     right: 18px;
@@ -458,9 +815,19 @@ footer {
 }
 
 /* MOBILE RESPONSIVE */
+@media (max-width: 850px) {
+    .employee-input {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .qr-grid {
+        grid-template-columns: 1fr;
+    }
+}
 
 @media (max-width: 650px) {
-
     header {
         padding: 12px 4%;
     }
@@ -531,6 +898,7 @@ footer {
 <header>
     <div class="brand">
         <img
+            id="portalBrandLogo"
             class="company-logo"
             src="https://user51402.na.imgto.link/public/20261104/81c692018561d0d67ab47b64-whatsapp-image-2026-11-04-at-12-36-13-pm.avif"
             alt="Prodwave Logo"
@@ -559,7 +927,20 @@ footer {
                     placeholder="Enter your employee name"
                     maxlength="60"
                 >
-                <button type="button" onclick="saveName()">SAVE</button>
+                <input
+                    type="text"
+                    id="taskId"
+                    placeholder="Task ID (e.g. PW-2026-01)"
+                    maxlength="30"
+                >
+                <input
+                    type="text"
+                    id="firmName"
+                    placeholder="Firm Name"
+                    value="PRODWAVE"
+                    maxlength="50"
+                >
+                <button type="button" onclick="saveProfile()">SAVE PROFILE</button>
             </div>
         </section>
 
@@ -570,7 +951,7 @@ footer {
             <div class="stat-card">
                 <div class="stat-label">EMPLOYEE NAME</div>
                 <div class="stat-value" id="displayName">Not set</div>
-                <div class="stat-note">Your saved employee profile</div>
+                <div class="stat-note" id="displaySubProfile">Your saved employee profile</div>
             </div>
 
             <div class="stat-card">
@@ -619,7 +1000,7 @@ footer {
                 <button
                     type="button"
                     class="attendance-btn check-in"
-                    onclick="markAttendance('CHECK IN')"
+                    onclick="markAttendance('CHECK IN', 'Manual Button')"
                 >
                     <i data-lucide="check-circle-2" class="btn-icon" aria-hidden="true"></i>
                     CHECK IN
@@ -628,7 +1009,7 @@ footer {
                 <button
                     type="button"
                     class="attendance-btn check-out"
-                    onclick="markAttendance('CHECK OUT')"
+                    onclick="markAttendance('CHECK OUT', 'Manual Button')"
                 >
                     <i data-lucide="log-out" class="btn-icon" aria-hidden="true"></i>
                     CHECK OUT
@@ -636,8 +1017,131 @@ footer {
 
             </div>
 
-            <div class="attendance-status" id="attendanceMessage">
-                Your attendance status will appear here.
+            <div class="attendance-options">
+                <div class="attendance-status" id="attendanceMessage">
+                    Your attendance status will appear here.
+                </div>
+                <div class="compulsory-form-note">
+                    <i data-lucide="external-link" class="btn-icon" aria-hidden="true"></i>
+                    <span>Google Form opens automatically after marking</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- QR ATTENDANCE PASS & SCANNER SECTION -->
+        <section class="qr-card">
+            <div class="card-header-flex">
+                <h2 class="section-title" style="margin:0">
+                    QR Attendance ID Card & Real-Time Scanner
+                </h2>
+            </div>
+
+            <p style="color:#64748b;font-size:13px;line-height:1.6;margin-top:4px;">
+                Scan the QR pass below with real-time <strong>HH:MM:SS</strong> and <strong>DD/MM/YYYY</strong> capture to generate and unlock your Prodwave ID card.
+            </p>
+
+            <div class="qr-grid">
+                <!-- QR ID CARD GENERATOR (UNLOCKS AFTER SUCCESSFUL SCAN) -->
+                <div class="qr-box">
+                    <h3>Your Prodwave QR ID Card</h3>
+                    <p>Scan the QR code below to generate your ID card.</p>
+
+                    <div class="pass-qr-strip">
+                        <div class="pass-qr-caption" id="passQrCaption">Scan QR to Generate ID Card</div>
+                        <div id="passQrContainer"></div>
+                    </div>
+
+                    <div class="card-lock-pill" id="cardLockStatus">
+                        <i data-lucide="lock" class="btn-icon" aria-hidden="true"></i>
+                        <span>ID Card Locked — Scan QR First</span>
+                    </div>
+
+                    <div class="id-card-preview locked-card" id="idCardPreview">
+                        <div class="id-card-top">
+                            <img
+                                class="id-card-logo"
+                                src="https://user51402.na.imgto.link/public/20261104/81c692018561d0d67ab47b64-whatsapp-image-2026-11-04-at-12-36-13-pm.avif"
+                                alt="Prodwave Logo"
+                            >
+                            <div class="id-card-barcode"></div>
+                            <div class="id-card-code-text" id="cardHeaderCode">SCAN REQUIRED</div>
+                        </div>
+
+                        <div class="id-card-fields">
+                            <div class="id-card-row">
+                                <strong>EMPLOYEE NAME</strong>
+                                <strong>:</strong>
+                                <span id="cardEmpName">Awaiting scan</span>
+                            </div>
+                            <div class="id-card-row">
+                                <strong>TASK ID</strong>
+                                <strong>:</strong>
+                                <span id="cardTaskId">--</span>
+                            </div>
+                            <div class="id-card-row">
+                                <strong>FIRM NAME</strong>
+                                <strong>:</strong>
+                                <span id="cardFirmName">PRODWAVE</span>
+                            </div>
+                            <div class="id-card-row">
+                                <strong>DOWNLOAD DATE</strong>
+                                <strong>:</strong>
+                                <span id="cardDownloadDate">--/--/----</span>
+                            </div>
+                        </div>
+
+                        <div id="cardQrContainer">
+                            <span class="qr-placeholder">Card QR generates only after a successful scan.</span>
+                        </div>
+
+                        <div class="id-card-footer">
+                            This card is property of Prodwave Workforce.<br>
+                            Web: prodwavedigitalsolutions.vercel.app
+                        </div>
+                    </div>
+
+                    <div class="card-download-actions">
+                        <button type="button" class="secondary-btn" id="downloadCardBtn" onclick="downloadIDCard()" disabled>
+                            <i data-lucide="id-card" class="btn-icon" aria-hidden="true"></i>
+                            Download ID Card (PNG)
+                        </button>
+                        <button type="button" class="secondary-btn outline" id="downloadQrBtn" onclick="downloadQRCodeOnly()" disabled>
+                            <i data-lucide="qr-code" class="btn-icon" aria-hidden="true"></i>
+                            QR Only
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QR SCANNER -->
+                <div class="qr-box">
+                    <h3>Scan QR for Real-Time Attendance</h3>
+                    <p>Captures exact scanning timestamp (<strong>HH:MM:SS</strong> & <strong>DD/MM/YYYY</strong>), generates your ID card, and opens the Google Form automatically.</p>
+
+                    <div id="qrReader"></div>
+
+                    <div class="scanner-controls">
+                        <button type="button" class="secondary-btn" id="startScanBtn" onclick="startQRScanner()">
+                            <i data-lucide="camera" class="btn-icon" aria-hidden="true"></i>
+                            Start Camera Scanner
+                        </button>
+                        <button type="button" class="secondary-btn outline hidden-view" id="stopScanBtn" onclick="stopQRScanner()">
+                            <i data-lucide="camera-off" class="btn-icon" aria-hidden="true"></i>
+                            Stop Camera
+                        </button>
+                        <button type="button" class="secondary-btn outline" onclick="simulatePassQRScan()">
+                            <i data-lucide="scan-line" class="btn-icon" aria-hidden="true"></i>
+                            Simulate QR Scan
+                        </button>
+                    </div>
+
+                    <div class="scan-feedback" id="scanFeedback">Camera idle. Click Start or Simulate QR Scan.</div>
+
+                    <div class="qr-punch-banner hidden-view" id="qrPunchBanner" role="status" aria-live="polite">
+                        <div class="qr-punch-title" id="qrPunchTitle">Punch In Successful</div>
+                        <div class="qr-punch-stamp" id="qrPunchStamp">dt 20/12/2020 time 08:28:11</div>
+                        <div class="qr-punch-sub" id="qrPunchSub">ID card generated • Opening Google Form...</div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -711,9 +1215,21 @@ footer {
         </section>
 
         <section class="history-card">
-            <h2 class="section-title" style="margin-top:0">
-                Attendance History
-            </h2>
+            <div class="card-header-flex">
+                <h2 class="section-title" style="margin:0">
+                    Attendance History & Reports
+                </h2>
+                <div class="button-group">
+                    <button type="button" class="secondary-btn" onclick="downloadAttendanceReport()">
+                        <i data-lucide="file-spreadsheet" class="btn-icon" aria-hidden="true"></i>
+                        Download Report (CSV)
+                    </button>
+                    <button type="button" class="secondary-btn outline" onclick="clearAttendanceLogs()">
+                        <i data-lucide="trash-2" class="btn-icon" aria-hidden="true"></i>
+                        Clear Logs
+                    </button>
+                </div>
+            </div>
 
             <div id="historyList" class="history-list">
                 <div class="empty-history">
@@ -786,38 +1302,79 @@ footer {
     </div>
 </footer>
 
-
 <!-- FLOATING LIVE CLOCK ONLY -->
-
 <div id="floatingClock" class="floating-clock">
     <div id="liveTime">00:00:00</div>
     <div id="liveDate">00/00/0000</div>
 </div>
 
-
-<script src="https://unpkg.com/lucide@latest"></script>
 <script>
-
 // ======================================
-// PRODWAVE WORKFORCE SETTINGS
+// PRODWAVE WORKFORCE SETTINGS (CLIENT-SIDE)
 // ======================================
 
 const ATTENDANCE_FORM_URL =
 "https://docs.google.com/forms/d/e/1FAIpQLSfB1_3jmg4qFukT9LY5fB70pn0n05-xbLktMSPVlwLo2VzFmA/viewform";
 
+const PORTAL_LOGO_URL =
+"https://user51402.na.imgto.link/public/20261104/81c692018561d0d67ab47b64-whatsapp-image-2026-11-04-at-12-36-13-pm.avif";
+
 const STORAGE_KEY = "prodwaveWorkforceData";
 
+let html5QrScanner = null;
+let lastScanTimestamp = 0;
+
+function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+    }
+}
+
+function redirectToAttendanceForm(delayMs = 0) {
+    if (!ATTENDANCE_FORM_URL) return;
+    if (delayMs > 0) {
+        setTimeout(() => {
+            window.location.href = ATTENDANCE_FORM_URL;
+        }, delayMs);
+    } else {
+        window.location.href = ATTENDANCE_FORM_URL;
+    }
+}
+
+// ======================================
+// STRICT TIMESTAMP HELPERS (HH:MM:SS & DD/MM/YYYY)
+// ======================================
+
+function getFormattedTimeHHMMSS(dateObj = new Date()) {
+    return [
+        String(dateObj.getHours()).padStart(2, "0"),
+        String(dateObj.getMinutes()).padStart(2, "0"),
+        String(dateObj.getSeconds()).padStart(2, "0")
+    ].join(":");
+}
+
+function getFormattedDateDDMMYYYY(dateObj = new Date()) {
+    return [
+        String(dateObj.getDate()).padStart(2, "0"),
+        String(dateObj.getMonth() + 1).padStart(2, "0"),
+        dateObj.getFullYear()
+    ].join("/");
+}
 
 // ======================================
 // ABOUT PAGE NAVIGATION
 // ======================================
 
 function openAboutPage() {
+    stopQRScanner();
     document.getElementById("portalView").classList.add("hidden-view");
     document.getElementById("aboutView").classList.remove("hidden-view");
     document.getElementById("headerBadge").textContent = "ABOUT";
-    window.location.hash = "#about";
+    if (window.location.hash !== "#about") {
+        window.location.hash = "#about";
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    refreshIcons();
 }
 
 function closeAboutPage() {
@@ -828,6 +1385,7 @@ function closeAboutPage() {
         history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
+    refreshIcons();
 }
 
 window.addEventListener("hashchange", function () {
@@ -838,14 +1396,16 @@ window.addEventListener("hashchange", function () {
     }
 });
 
-
 // ======================================
-// INITIAL DATA
+// INITIAL DATA (LOCALSTORAGE)
 // ======================================
 
 function getDefaultData() {
     return {
         name: "",
+        taskId: "",
+        firmName: "PRODWAVE",
+        scanVerified: false,
         lastAction: "",
         lastActionTime: "",
         tapCount: 0,
@@ -858,21 +1418,17 @@ function getDefaultData() {
 function loadData() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
-
-        if (!saved) {
-            return getDefaultData();
-        }
+        if (!saved) return getDefaultData();
 
         const parsed = JSON.parse(saved);
-
         return {
             ...getDefaultData(),
             ...parsed,
-            history: Array.isArray(parsed.history)
-                ? parsed.history
-                : []
+            taskId: parsed.taskId || parsed.employeeId || "",
+            firmName: parsed.firmName || "PRODWAVE",
+            scanVerified: Boolean(parsed.scanVerified),
+            history: Array.isArray(parsed.history) ? parsed.history : []
         };
-
     } catch (error) {
         return getDefaultData();
     }
@@ -882,147 +1438,683 @@ let attendanceData = loadData();
 
 function saveData() {
     try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(attendanceData)
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(attendanceData));
     } catch (error) {
         console.error("Unable to save attendance data.", error);
     }
 }
 
-
 // ======================================
-// EMPLOYEE NAME
+// PASS QR & SCAN-GATED ID CARD GENERATION
 // ======================================
 
-function saveName() {
+function buildQRPayload() {
+    const typedName = document.getElementById("employeeName")?.value.trim();
+    const typedTask = document.getElementById("taskId")?.value.trim();
+    const typedFirm = document.getElementById("firmName")?.value.trim();
 
-    const input =
-        document.getElementById("employeeName");
+    return JSON.stringify({
+        org: "PRODWAVE",
+        name: attendanceData.name || typedName || "Prodwave Employee",
+        taskId: attendanceData.taskId || typedTask || "N/A",
+        firm: attendanceData.firmName || typedFirm || "PRODWAVE"
+    });
+}
 
-    const name = input.value.trim();
+function renderPassQR() {
+    const container = document.getElementById("passQrContainer");
+    const caption = document.getElementById("passQrCaption");
+    if (!container) return;
+
+    container.innerHTML = "";
+    const activeName = attendanceData.name || document.getElementById("employeeName")?.value.trim();
+    caption.textContent = activeName
+        ? `QR Pass for ${activeName} — Scan to Generate Card`
+        : "Prodwave QR Pass — Scan to Generate Card";
+
+    if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+            text: buildQRPayload(),
+            width: 112,
+            height: 112,
+            colorDark: "#111827",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        container.innerHTML = '<span class="qr-placeholder">QR library unavailable offline.</span>';
+    }
+}
+
+function saveProfile() {
+    const nameInput = document.getElementById("employeeName");
+    const taskInput = document.getElementById("taskId");
+    const firmInput = document.getElementById("firmName");
+
+    const name = nameInput.value.trim();
+    const taskId = taskInput.value.trim();
+    const firmName = firmInput.value.trim() || "PRODWAVE";
 
     if (!name) {
         alert("Please enter your employee name.");
+        nameInput.focus();
         return;
     }
 
     attendanceData.name = name;
+    attendanceData.taskId = taskId;
+    attendanceData.firmName = firmName;
 
     saveData();
     renderDashboard();
+    renderPassQR();
+    syncIDCardState();
 
-    document.getElementById("attendanceMessage").textContent =
-        "Employee name saved successfully.";
+    document.getElementById("attendanceMessage").textContent = attendanceData.scanVerified
+        ? "Employee profile saved & ID card updated."
+        : "Employee profile saved. Scan the QR pass to generate your ID card.";
 }
 
+function syncIDCardState() {
+    const cardPreview = document.getElementById("idCardPreview");
+    const lockPill = document.getElementById("cardLockStatus");
+    const container = document.getElementById("cardQrContainer");
+    const downloadCardBtn = document.getElementById("downloadCardBtn");
+    const downloadQrBtn = document.getElementById("downloadQrBtn");
+
+    const todayDDMMYYYY = getFormattedDateDDMMYYYY(new Date());
+    const isUnlocked = Boolean(attendanceData.scanVerified && attendanceData.name);
+
+    if (!isUnlocked) {
+        cardPreview.classList.add("locked-card");
+        lockPill.classList.remove("unlocked");
+        lockPill.innerHTML = '<i data-lucide="lock" class="btn-icon" aria-hidden="true"></i><span>ID Card Locked — Scan QR First</span>';
+
+        document.getElementById("cardHeaderCode").textContent = "SCAN REQUIRED";
+        document.getElementById("cardEmpName").textContent = attendanceData.name || "Awaiting scan";
+        document.getElementById("cardTaskId").textContent = attendanceData.taskId || "--";
+        document.getElementById("cardFirmName").textContent = attendanceData.firmName || "PRODWAVE";
+        document.getElementById("cardDownloadDate").textContent = "--/--/----";
+
+        container.innerHTML =
+            '<span class="qr-placeholder">Card QR generates only after a successful scan.</span>';
+
+        downloadCardBtn.disabled = true;
+        downloadQrBtn.disabled = true;
+        refreshIcons();
+        return;
+    }
+
+    cardPreview.classList.remove("locked-card");
+    lockPill.classList.add("unlocked");
+    lockPill.innerHTML = '<i data-lucide="shield-check" class="btn-icon" aria-hidden="true"></i><span>Scan Verified — Card Generated</span>';
+
+    const effectiveTaskId = attendanceData.taskId || "PW-" + todayDDMMYYYY.replace(/\//g, "");
+    document.getElementById("cardHeaderCode").textContent = effectiveTaskId.toUpperCase();
+    document.getElementById("cardEmpName").textContent = attendanceData.name;
+    document.getElementById("cardTaskId").textContent = attendanceData.taskId || "Not assigned";
+    document.getElementById("cardFirmName").textContent = attendanceData.firmName || "PRODWAVE";
+    document.getElementById("cardDownloadDate").textContent = todayDDMMYYYY;
+
+    container.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+            text: buildQRPayload(),
+            width: 132,
+            height: 132,
+            colorDark: "#111827",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    } else {
+        container.innerHTML =
+            '<span class="qr-placeholder">QR library unavailable offline.</span>';
+    }
+
+    downloadCardBtn.disabled = false;
+    downloadQrBtn.disabled = false;
+    refreshIcons();
+}
+
+function downloadQRCodeOnly() {
+    if (!attendanceData.scanVerified || !attendanceData.name) {
+        alert("Please complete a successful QR scan first to generate your QR card.");
+        return;
+    }
+
+    const canvas = document.querySelector("#cardQrContainer canvas");
+    const img = document.querySelector("#cardQrContainer img");
+
+    let dataUrl = "";
+    if (canvas && typeof canvas.toDataURL === "function") {
+        dataUrl = canvas.toDataURL("image/png");
+    } else if (img && img.src) {
+        dataUrl = img.src;
+    } else {
+        alert("QR code is not ready yet.");
+        return;
+    }
+
+    const link = document.createElement("a");
+    const safeName = attendanceData.name.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+    link.href = dataUrl;
+    link.download = `Prodwave_QR_${safeName}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// ======================================
+// HIGH-RES ID CARD PNG GENERATOR (CANVAS)
+// ======================================
+
+function loadLogoForCanvas(url) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = url;
+    });
+}
+
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + width - radius, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+    ctx.lineTo(x + width, y + height - radius);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    ctx.lineTo(x + radius, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = String(text).split(" ");
+    let line = "";
+    let currentY = y;
+
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + " ";
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+            ctx.fillText(line.trim(), x, currentY);
+            line = words[n] + " ";
+            currentY += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    ctx.fillText(line.trim(), x, currentY);
+    return currentY + lineHeight;
+}
+
+async function downloadIDCard() {
+    if (!attendanceData.scanVerified || !attendanceData.name) {
+        alert("ID card generation is locked until a QR code scan is completed successfully.");
+        return;
+    }
+
+    const downloadDateStr = getFormattedDateDDMMYYYY(new Date());
+    syncIDCardState();
+
+    const qrCanvas = document.querySelector("#cardQrContainer canvas");
+    const qrImg = document.querySelector("#cardQrContainer img");
+    const qrSource = qrCanvas || qrImg;
+
+    if (!qrSource) {
+        alert("QR code is still generating. Please try again in a second.");
+        return;
+    }
+
+    const W = 640;
+    const H = 960;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+    drawRoundedRect(ctx, 0, 0, W, H, 32);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#d1d5db";
+    ctx.stroke();
+
+    const logoImg = await loadLogoForCanvas(PORTAL_LOGO_URL);
+    if (logoImg) {
+        const logoSize = 128;
+        ctx.drawImage(logoImg, (W - logoSize) / 2, 36, logoSize, logoSize);
+    } else {
+        ctx.fillStyle = "#635bff";
+        drawRoundedRect(ctx, (W - 120) / 2, 42, 120, 110, 20);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 46px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("PW", W / 2, 112);
+    }
+
+    const barcodeY = 186;
+    const barcodeH = 54;
+    const barcodeStartX = 110;
+    const barcodeWidth = W - 220;
+    const codeText = (attendanceData.taskId || ("PW" + downloadDateStr.replace(/\//g, ""))).toUpperCase();
+
+    ctx.fillStyle = "#111827";
+    let bx = barcodeStartX;
+    let seed = 0;
+    for (let i = 0; i < codeText.length; i++) seed += codeText.charCodeAt(i);
+    let idx = 0;
+    while (bx < barcodeStartX + barcodeWidth) {
+        const barW = ((idx * 7 + seed) % 4) + 2;
+        const gapW = ((idx * 3 + seed) % 3) + 3;
+        if (bx + barW <= barcodeStartX + barcodeWidth) {
+            ctx.fillRect(bx, barcodeY, barW, barcodeH);
+        }
+        bx += barW + gapW;
+        idx++;
+    }
+
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 24px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(codeText, W / 2, barcodeY + barcodeH + 32);
+
+    ctx.textAlign = "left";
+    const labelX = 56;
+    const colonX = 285;
+    const valueX = 308;
+    const maxValWidth = W - valueX - 45;
+    let cursorY = 335;
+    const rowStep = 48;
+
+    const details = [
+        { label: "EMPLOYEE NAME", value: attendanceData.name },
+        { label: "TASK ID", value: attendanceData.taskId || "Not Assigned" },
+        { label: "FIRM NAME", value: attendanceData.firmName || "PRODWAVE" },
+        { label: "DATE OF DOWNLOAD", value: downloadDateStr }
+    ];
+
+    details.forEach((item) => {
+        ctx.fillStyle = "#111827";
+        ctx.font = "bold 21px Arial, sans-serif";
+        ctx.fillText(item.label, labelX, cursorY);
+        ctx.fillText(":", colonX, cursorY);
+
+        ctx.font = "bold 21px Arial, sans-serif";
+        const nextY = wrapCanvasText(ctx, item.value, valueX, cursorY, maxValWidth, 28);
+        cursorY = Math.max(cursorY + rowStep, nextY + 16);
+    });
+
+    const qrSize = 250;
+    const qrY = Math.max(cursorY + 12, 555);
+    ctx.drawImage(qrSource, (W - qrSize) / 2, qrY, qrSize, qrSize);
+
+    const footerH = 112;
+    const footerY = H - footerH;
+    ctx.save();
+    drawRoundedRect(ctx, 0, 0, W, H, 32);
+    ctx.clip();
+    ctx.fillStyle = "#dbeafe";
+    ctx.fillRect(0, footerY, W, footerH);
+
+    ctx.fillStyle = "#111827";
+    ctx.textAlign = "center";
+    ctx.font = "600 17px Arial, sans-serif";
+    ctx.fillText("This card is not transferable. Official Prodwave Workforce Pass.", W / 2, footerY + 34);
+    ctx.fillText("Verify attendance via Prodwave Employee Portal.", W / 2, footerY + 60);
+    ctx.font = "bold 17px Arial, sans-serif";
+    ctx.fillText("Web: prodwavedigitalsolutions.vercel.app", W / 2, footerY + 88);
+    ctx.restore();
+
+    try {
+        const cardDataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        const safeName = attendanceData.name.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+        link.href = cardDataUrl;
+        link.download = `Prodwave_ID_Card_${safeName}_${downloadDateStr.replace(/\//g, "-")}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (err) {
+        alert("Unable to export ID card image: " + err.message);
+    }
+}
+
+// ======================================
+// QR CODE SCANNER + FRONTEND SIMULATION
+// ======================================
+
+function simulatePassQRScan() {
+    onQRScanSuccess(buildQRPayload());
+}
+
+function startQRScanner() {
+    const feedback = document.getElementById("scanFeedback");
+    const startBtn = document.getElementById("startScanBtn");
+    const stopBtn = document.getElementById("stopScanBtn");
+
+    if (typeof Html5Qrcode === "undefined") {
+        feedback.textContent = "QR Scanner library failed to load.";
+        return;
+    }
+
+    if (html5QrScanner) return;
+
+    html5QrScanner = new Html5Qrcode("qrReader");
+    feedback.textContent = "Requesting camera access...";
+
+    html5QrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        onQRScanSuccess,
+        () => {}
+    ).then(() => {
+        startBtn.classList.add("hidden-view");
+        stopBtn.classList.remove("hidden-view");
+        feedback.textContent = "Scanning... Hold the QR pass in front of the camera.";
+        refreshIcons();
+    }).catch(err => {
+        html5QrScanner = null;
+        startBtn.classList.remove("hidden-view");
+        stopBtn.classList.add("hidden-view");
+        feedback.textContent = "Camera unavailable (" + err + "). Use Simulate QR Scan.";
+    });
+}
+
+function stopQRScanner() {
+    const feedback = document.getElementById("scanFeedback");
+    const startBtn = document.getElementById("startScanBtn");
+    const stopBtn = document.getElementById("stopScanBtn");
+
+    if (!html5QrScanner) {
+        startBtn.classList.remove("hidden-view");
+        stopBtn.classList.add("hidden-view");
+        return;
+    }
+
+    const scannerInstance = html5QrScanner;
+    html5QrScanner = null;
+
+    scannerInstance.stop().then(() => {
+        scannerInstance.clear();
+        startBtn.classList.remove("hidden-view");
+        stopBtn.classList.add("hidden-view");
+        feedback.textContent = "Camera stopped.";
+        refreshIcons();
+    }).catch(() => {
+        startBtn.classList.remove("hidden-view");
+        stopBtn.classList.add("hidden-view");
+        feedback.textContent = "Camera stopped.";
+    });
+}
+
+function showQRPunchBanner(punchLabel, dateStr, timeStr, employeeName) {
+    const banner = document.getElementById("qrPunchBanner");
+    const title = document.getElementById("qrPunchTitle");
+    const stamp = document.getElementById("qrPunchStamp");
+    const sub = document.getElementById("qrPunchSub");
+
+    banner.classList.remove("hidden-view", "punch-out");
+    if (punchLabel === "Punch Out") {
+        banner.classList.add("punch-out");
+    }
+
+    title.textContent = `${punchLabel} Successful`;
+    stamp.textContent = `dt ${dateStr} time ${timeStr}`;
+    sub.textContent = `${employeeName} • ID card generated • Opening Google Form...`;
+}
+
+function onQRScanSuccess(decodedText) {
+    const nowMs = Date.now();
+    if (nowMs - lastScanTimestamp < 2000) return;
+    lastScanTimestamp = nowMs;
+
+    const captureDateObj = new Date(nowMs);
+    const capturedTimeHHMMSS = getFormattedTimeHHMMSS(captureDateObj);
+    const capturedDateDDMMYYYY = getFormattedDateDDMMYYYY(captureDateObj);
+
+    const feedback = document.getElementById("scanFeedback");
+
+    let scannedName = "";
+    let scannedTaskId = "";
+    let scannedFirm = "";
+
+    try {
+        const parsed = JSON.parse(decodedText);
+        if (parsed && parsed.org === "PRODWAVE" && parsed.name) {
+            scannedName = String(parsed.name).trim();
+            scannedTaskId = parsed.taskId && parsed.taskId !== "N/A"
+                ? String(parsed.taskId).trim()
+                : (parsed.id && parsed.id !== "N/A" ? String(parsed.id).trim() : "");
+            scannedFirm = parsed.firm ? String(parsed.firm).trim() : "";
+        }
+    } catch (e) {
+        scannedName = String(decodedText || "").trim();
+    }
+
+    if (!scannedName) {
+        feedback.textContent = "Invalid QR code scanned.";
+        return;
+    }
+
+    if (!attendanceData.name) {
+        attendanceData.name = scannedName;
+    }
+    if (!attendanceData.taskId && scannedTaskId) {
+        attendanceData.taskId = scannedTaskId;
+    }
+    if (scannedFirm) {
+        attendanceData.firmName = scannedFirm;
+    }
+
+    attendanceData.scanVerified = true;
+    saveData();
+    renderPassQR();
+    syncIDCardState();
+
+    const isCheckInNext = attendanceData.checkInTime === null;
+    const nextAction = isCheckInNext ? "CHECK IN" : "CHECK OUT";
+    const punchLabel = isCheckInNext ? "Punch In" : "Punch Out";
+
+    feedback.textContent = `QR Captured for ${attendanceData.name}`;
+    showQRPunchBanner(punchLabel, capturedDateDDMMYYYY, capturedTimeHHMMSS, attendanceData.name);
+
+    stopQRScanner();
+    markAttendance(nextAction, "QR Scan", captureDateObj, 1200);
+}
 
 // ======================================
 // ATTENDANCE CHECK-IN / CHECK-OUT
 // ======================================
 
-function markAttendance(action) {
-
+function markAttendance(action, method = "Manual Button", exactDateObj = null, redirectDelayMs = 0) {
     if (!attendanceData.name) {
-
         alert("Please enter and save your employee name first.");
-
         document.getElementById("employeeName").focus();
-
         return;
     }
 
-    const now = new Date();
+    const now = exactDateObj || new Date();
     const timestamp = now.getTime();
+    const timeHHMMSS = getFormattedTimeHHMMSS(now);
+    const dateDDMMYYYY = getFormattedDateDDMMYYYY(now);
+    let sessionDurationStr = "-";
 
     if (action === "CHECK IN") {
-
         if (attendanceData.checkInTime === null) {
             attendanceData.checkInTime = timestamp;
         }
 
         attendanceData.lastAction = "CHECK IN";
-        attendanceData.lastActionTime = now.toISOString();
+        attendanceData.lastActionTime = `dt ${dateDDMMYYYY} time ${timeHHMMSS}`;
         attendanceData.tapCount++;
 
         attendanceData.history.unshift({
+            employeeName: attendanceData.name,
+            taskId: attendanceData.taskId || "N/A",
+            firmName: attendanceData.firmName || "PRODWAVE",
             action: "CHECK IN",
-            time: now.toISOString()
+            method: method,
+            time: now.toISOString(),
+            capturedTime: timeHHMMSS,
+            capturedDate: dateDDMMYYYY,
+            sessionDuration: "-"
         });
 
         document.getElementById("attendanceMessage").textContent =
-            "Check-in recorded locally. Opening attendance form...";
+            `Punch In Successful — dt ${dateDDMMYYYY} time ${timeHHMMSS} (${method}). Opening Google Form...`;
 
     } else if (action === "CHECK OUT") {
-
         if (attendanceData.checkInTime !== null) {
-
-            const duration =
-                timestamp - attendanceData.checkInTime;
-
+            const duration = timestamp - attendanceData.checkInTime;
             if (duration > 0) {
                 attendanceData.totalWorkedMs += duration;
+                sessionDurationStr = formatDuration(duration);
+            } else {
+                sessionDurationStr = "0h 0m";
             }
-
             attendanceData.checkInTime = null;
+        } else {
+            sessionDurationStr = "0h 0m";
         }
 
         attendanceData.lastAction = "CHECK OUT";
-        attendanceData.lastActionTime = now.toISOString();
+        attendanceData.lastActionTime = `dt ${dateDDMMYYYY} time ${timeHHMMSS}`;
         attendanceData.tapCount++;
 
         attendanceData.history.unshift({
+            employeeName: attendanceData.name,
+            taskId: attendanceData.taskId || "N/A",
+            firmName: attendanceData.firmName || "PRODWAVE",
             action: "CHECK OUT",
-            time: now.toISOString()
+            method: method,
+            time: now.toISOString(),
+            capturedTime: timeHHMMSS,
+            capturedDate: dateDDMMYYYY,
+            sessionDuration: sessionDurationStr
         });
 
         document.getElementById("attendanceMessage").textContent =
-            "Check-out recorded locally. Opening attendance form...";
+            `Punch Out Successful — dt ${dateDDMMYYYY} time ${timeHHMMSS} (${method}). Opening Google Form...`;
     }
 
-    attendanceData.history =
-        attendanceData.history.slice(0, 30);
+    attendanceData.history = attendanceData.history.slice(0, 200);
 
     saveData();
     renderDashboard();
 
-    // Both attendance buttons open the same Google Form.
-    window.location.href = ATTENDANCE_FORM_URL;
+    redirectToAttendanceForm(redirectDelayMs);
 }
 
+function clearAttendanceLogs() {
+    if (!attendanceData.history || attendanceData.history.length === 0) {
+        alert("There are no stored attendance logs to clear.");
+        return;
+    }
+
+    const confirmed = confirm("Clear all stored attendance logs and reset session counters?");
+    if (!confirmed) return;
+
+    attendanceData.history = [];
+    attendanceData.lastAction = "";
+    attendanceData.lastActionTime = "";
+    attendanceData.tapCount = 0;
+    attendanceData.checkInTime = null;
+    attendanceData.totalWorkedMs = 0;
+
+    saveData();
+    renderDashboard();
+    document.getElementById("attendanceMessage").textContent =
+        "Stored attendance logs cleared.";
+}
+
+// ======================================
+// DOWNLOAD STORED LOGS (CSV REPORT)
+// ======================================
+
+function downloadAttendanceReport() {
+    if (!attendanceData.history || attendanceData.history.length === 0) {
+        alert("No stored attendance logs available to generate a report yet.");
+        return;
+    }
+
+    const headers = [
+        "Employee Name",
+        "Task ID",
+        "Firm Name",
+        "Action",
+        "Capture Method",
+        "Date (DD/MM/YYYY)",
+        "Time (HH:MM:SS)",
+        "Session Duration",
+        "Total Recorded Hours"
+    ];
+
+    const totalHours = formatDuration(attendanceData.totalWorkedMs || 0);
+
+    const rows = attendanceData.history.map(record => {
+        const dt = new Date(record.time);
+        const dateStr = record.capturedDate || (isNaN(dt.getTime()) ? "--" : getFormattedDateDDMMYYYY(dt));
+        const timeStr = record.capturedTime || (isNaN(dt.getTime()) ? "--" : getFormattedTimeHHMMSS(dt));
+
+        return [
+            escapeCSV(record.employeeName || attendanceData.name || "Unknown"),
+            escapeCSV(record.taskId || attendanceData.taskId || "N/A"),
+            escapeCSV(record.firmName || attendanceData.firmName || "PRODWAVE"),
+            escapeCSV(record.action),
+            escapeCSV(record.method || "Manual Button"),
+            escapeCSV(dateStr),
+            escapeCSV(timeStr),
+            escapeCSV(record.sessionDuration || "-"),
+            escapeCSV(totalHours)
+        ].join(",");
+    });
+
+    const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    const safeName = (attendanceData.name || "Employee").replace(/[^a-z0-9]/gi, "_");
+    const todayStr = getFormattedDateDDMMYYYY(new Date()).replace(/\//g, "-");
+
+    link.href = url;
+    link.download = `Prodwave_Attendance_Report_${safeName}_${todayStr}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function escapeCSV(value) {
+    const str = String(value ?? "");
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+        return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+}
 
 // ======================================
 // TIME FORMATTING
 // ======================================
 
 function formatDuration(milliseconds) {
-
-    const totalMinutes =
-        Math.floor(milliseconds / 60000);
-
-    const hours =
-        Math.floor(totalMinutes / 60);
-
-    const minutes =
-        totalMinutes % 60;
-
+    const totalMinutes = Math.max(0, Math.floor(milliseconds / 60000));
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     return hours + "h " + minutes + "m";
 }
 
 function formatSession(milliseconds) {
-
-    const totalSeconds =
-        Math.max(0, Math.floor(milliseconds / 1000));
-
-    const hours =
-        Math.floor(totalSeconds / 3600);
-
-    const minutes =
-        Math.floor((totalSeconds % 3600) / 60);
-
-    const seconds =
-        totalSeconds % 60;
+    const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
 
     return [
         String(hours).padStart(2, "0"),
@@ -1031,148 +2123,121 @@ function formatSession(milliseconds) {
     ].join(":");
 }
 
-function formatDateTime(value) {
-
-    if (!value) {
-        return "--";
-    }
-
-    const date = new Date(value);
-
-    if (isNaN(date.getTime())) {
-        return "--";
-    }
-
-    return date.toLocaleString();
-}
-
-
 // ======================================
 // DASHBOARD RENDERING
 // ======================================
 
 function renderDashboard() {
-
     document.getElementById("displayName").textContent =
         attendanceData.name || "Not set";
 
-    const nameInput =
-        document.getElementById("employeeName");
+    const subParts = [];
+    if (attendanceData.taskId) subParts.push(`Task ID: ${attendanceData.taskId}`);
+    if (attendanceData.firmName) subParts.push(attendanceData.firmName);
+
+    document.getElementById("displaySubProfile").textContent =
+        subParts.length ? subParts.join(" • ") : "Your saved employee profile";
+
+    const nameInput = document.getElementById("employeeName");
+    const taskInput = document.getElementById("taskId");
+    const firmInput = document.getElementById("firmName");
 
     if (document.activeElement !== nameInput) {
         nameInput.value = attendanceData.name || "";
+    }
+    if (document.activeElement !== taskInput) {
+        taskInput.value = attendanceData.taskId || "";
+    }
+    if (document.activeElement !== firmInput) {
+        firmInput.value = attendanceData.firmName || "PRODWAVE";
     }
 
     document.getElementById("lastAction").textContent =
         attendanceData.lastAction || "--";
 
     document.getElementById("lastActionTime").textContent =
-        attendanceData.lastActionTime
-            ? formatDateTime(attendanceData.lastActionTime)
-            : "No activity yet";
+        attendanceData.lastActionTime || "No activity yet";
 
     document.getElementById("tapCount").textContent =
         attendanceData.tapCount || 0;
 
-    const isCheckedIn =
-        attendanceData.checkInTime !== null;
+    const isCheckedIn = attendanceData.checkInTime !== null;
 
     document.getElementById("attendanceStatus").textContent =
         isCheckedIn ? "Checked In" : "Not checked in";
 
-    document.getElementById("workingHours").textContent =
-        formatDuration(attendanceData.totalWorkedMs || 0);
-
     if (isCheckedIn) {
-
-        const sessionDuration =
-            Date.now() - attendanceData.checkInTime;
-
+        const sessionDuration = Date.now() - attendanceData.checkInTime;
         document.getElementById("currentSession").textContent =
             formatSession(sessionDuration);
-
         document.getElementById("workingHours").textContent =
-            formatDuration(
-                attendanceData.totalWorkedMs + sessionDuration
-            );
-
+            formatDuration((attendanceData.totalWorkedMs || 0) + sessionDuration);
     } else {
-
-        document.getElementById("currentSession").textContent =
-            "--";
+        document.getElementById("currentSession").textContent = "--";
+        document.getElementById("workingHours").textContent =
+            formatDuration(attendanceData.totalWorkedMs || 0);
     }
 
     renderHistory();
 }
-
 
 // ======================================
 // ATTENDANCE HISTORY
 // ======================================
 
 function renderHistory() {
-
-    const historyList =
-        document.getElementById("historyList");
-
+    const historyList = document.getElementById("historyList");
     historyList.innerHTML = "";
 
     if (!attendanceData.history.length) {
-
         historyList.innerHTML =
             '<div class="empty-history">' +
             'Your journey starts with your first check-in. Make today count!' +
             '</div>';
-
         return;
     }
 
     attendanceData.history.slice(0, 8).forEach(record => {
-
         const item = document.createElement("div");
         item.className = "history-item";
 
+        const leftWrap = document.createElement("div");
         const action = document.createElement("strong");
         action.textContent = record.action;
+        leftWrap.appendChild(action);
+
+        if (record.method) {
+            const badge = document.createElement("span");
+            badge.className = "history-badge";
+            badge.textContent = record.method;
+            leftWrap.appendChild(badge);
+        }
+
+        const dt = new Date(record.time);
+        const timeStr = record.capturedTime || getFormattedTimeHHMMSS(dt);
+        const dateStr = record.capturedDate || getFormattedDateDDMMYYYY(dt);
+        const durText = record.sessionDuration && record.sessionDuration !== "-"
+            ? ` • ${record.sessionDuration}`
+            : "";
 
         const time = document.createElement("small");
-        time.textContent = formatDateTime(record.time);
+        time.textContent = `dt ${dateStr} time ${timeStr}${durText}`;
 
-        item.appendChild(action);
+        item.appendChild(leftWrap);
         item.appendChild(time);
-
         historyList.appendChild(item);
     });
 }
-
 
 // ======================================
 // LIVE FLOATING CLOCK
 // ======================================
 
 function updateFloatingClock() {
-
     const now = new Date();
-
-    const time = [
-        String(now.getHours()).padStart(2, "0"),
-        String(now.getMinutes()).padStart(2, "0"),
-        String(now.getSeconds()).padStart(2, "0")
-    ].join(":");
-
-    const date = [
-        String(now.getDate()).padStart(2, "0"),
-        String(now.getMonth() + 1).padStart(2, "0"),
-        now.getFullYear()
-    ].join("/");
-
-    document.getElementById("liveTime").textContent =
-        time;
-
-    document.getElementById("liveDate").textContent =
-        date;
+    document.getElementById("liveTime").textContent = getFormattedTimeHHMMSS(now);
+    document.getElementById("liveDate").textContent = getFormattedDateDDMMYYYY(now);
 }
-
 
 // ======================================
 // INITIALIZE PAGE
@@ -1181,24 +2246,20 @@ function updateFloatingClock() {
 document.getElementById("footerYear").textContent =
     new Date().getFullYear();
 
-if (window.lucide) {
-    lucide.createIcons();
-}
-
 if (window.location.hash === "#about") {
     openAboutPage();
 }
 
 renderDashboard();
+renderPassQR();
+syncIDCardState();
 updateFloatingClock();
+refreshIcons();
 
-setInterval(function() {
-
+setInterval(function () {
     updateFloatingClock();
     renderDashboard();
-
 }, 1000);
-
 </script>
 
 </body>
