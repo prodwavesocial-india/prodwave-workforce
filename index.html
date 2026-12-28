@@ -1145,6 +1145,79 @@ footer {
     min-height: 16px;
 }
 
+
+/* CONFERENCE SECTION — standalone static link; no backend required */
+.conference-card {
+    margin-top: 20px;
+    padding: 24px;
+    border: 1px solid #dedcff;
+    border-radius: 16px;
+    background: linear-gradient(115deg, #f1f0ff 0%, #ffffff 72%);
+    box-shadow: 0 5px 18px rgba(63, 55, 180, .06);
+}
+.conference-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.conference-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    color: #5148e5;
+    background: #e4e2ff;
+}
+.conference-icon svg { width: 27px; height: 27px; display: block; }
+.conference-join-btn svg { width: 16px; height: 16px; display: block; flex: 0 0 auto; }
+.conference-join-btn[hidden] { display: none !important; }
+.conference-copy { flex: 1; min-width: 0; }
+.conference-eyebrow {
+    color: #635bff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+.conference-copy h2 {
+    margin: 5px 0 6px;
+    font-size: 20px;
+}
+.conference-copy p {
+    margin: 0 0 6px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.conference-copy small { color: #7c8494; font-size: 11px; }
+.conference-join-btn {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 17px;
+    border-radius: 10px;
+    background: #635bff;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .2s;
+}
+.conference-join-btn:hover { background: #5148e5; transform: translateY(-1px); }
+.conference-join-btn[aria-disabled="true"] {
+    opacity: .55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+@media (max-width: 650px) {
+    .conference-content { align-items: flex-start; flex-wrap: wrap; }
+    .conference-copy { flex-basis: calc(100% - 75px); }
+    .conference-join-btn { width: 100%; }
+}
+
 @media (max-width: 850px) {
     .employee-input {
         grid-template-columns: 1fr 1fr;
@@ -1350,6 +1423,38 @@ footer {
                     <i data-lucide="info" class="action-icon" aria-hidden="true"></i>
                     <span>About ProdWave</span>
                 </button>
+            </div>
+        </section>
+
+
+        <!-- CONFERENCE SECTION
+             No backend, API, database, or admin panel is used.
+             To update the meeting destination, paste the latest conference URL
+             into the CONFERENCE_URL constant in the JavaScript settings below.
+        -->
+        <section class="conference-card" id="conferenceSection">
+            <div class="conference-content">
+                <div class="conference-icon" aria-hidden="true">
+                    <!-- Inline SVG keeps this icon visible even if the icon CDN is unavailable. -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Video conference">
+                        <rect x="3" y="6" width="13" height="12" rx="2"></rect>
+                        <path d="m16 10 5-3v10l-5-3"></path>
+                    </svg>
+                </div>
+                <div class="conference-copy">
+                    <span class="conference-eyebrow">MEET &amp; COLLABORATE</span>
+                    <h2>Conference Room</h2>
+                    <p>Join the team conference using the meeting link shared here.</p>
+                    <small id="conferenceHint" role="status" aria-live="polite">No conference link is available right now. Please check back later.</small>
+                </div>
+                <a class="conference-join-btn" id="conferenceJoinLink"
+                   href="#" target="_blank" rel="noopener noreferrer" hidden>
+                    <!-- Inline SVG avoids dependence on the Lucide icon library. -->
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 3h7v7"></path><path d="M10 14 21 3"></path><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path>
+                    </svg>
+                    Join Conference
+                </a>
             </div>
         </section>
 
@@ -1727,6 +1832,43 @@ const ATTENDANCE_FORM_URL =
 
 const STORAGE_KEY = "prodwaveWorkforceData";
 const LEADS_STORAGE_KEY = "prodwaveLeadsData";
+
+
+// ======================================
+// CONFERENCE LINK — STATIC CONFIGURATION
+// ======================================
+// Paste the current meeting URL between the quotes below whenever it changes.
+// Examples: a Google Meet, Zoom, or Microsoft Teams meeting URL.
+// This is intentionally hard-coded in this file: no backend, API, database,
+// server request, or admin panel is involved.
+const CONFERENCE_URL = ""; // <-- PASTE THE CONFERENCE LINK HERE
+
+function setupConferenceLink() {
+    const link = document.getElementById("conferenceJoinLink");
+    const hint = document.getElementById("conferenceHint");
+    if (!link || !hint) return;
+
+    // Validate the pasted value before displaying the Join Conference button.
+    let validConferenceUrl = "";
+    try {
+        const candidate = new URL(CONFERENCE_URL.trim());
+        if (candidate.protocol === "https:" || candidate.protocol === "http:") {
+            validConferenceUrl = candidate.href;
+        }
+    } catch (error) {
+        // An empty or invalid URL means there is no conference currently available.
+    }
+
+    if (validConferenceUrl) {
+        link.href = validConferenceUrl;
+        link.hidden = false;
+        hint.textContent = "The conference is available. Select Join Conference to open the meeting.";
+    } else {
+        link.removeAttribute("href");
+        link.hidden = true;
+        hint.textContent = "No conference link is available right now. Please check back later.";
+    }
+}
 
 // ======================================
 // ABOUT PAGE NAVIGATION
@@ -2862,6 +3004,8 @@ setInterval(function() {
     updateFloatingClock();
     renderDashboard();
 }, 1000);
+
+setupConferenceLink();
 
 </script>
 
